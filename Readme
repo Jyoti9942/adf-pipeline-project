@@ -6,4 +6,4 @@ Azure SQL,
 ADLS Gen2 and REST APIADLS Gen2Azure SQLPattern
 ## ADF Architecture
 
-![ADF Architecture](https://raw.githubusercontent.com/Jyoti9942/adf-pipeline-project/main/ADF-Architecture.png)
+![ADF Architecture](ADF-Architecture.png)
