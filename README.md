@@ -38,3 +38,47 @@ Each iteration logs the process start and checks the latest dependency status.
 An If Condition runs the child pipeline when there is no dependency or the dependency completed successfully.
 Otherwise, the process is logged as skipped.
 Success and failure information is written back to the audit tables.
+### 1. Master orchestration
+
+![Master orchestration pipeline](01-master-orchestration.jpg)
+
+### 2. ForEach and dependency flow
+
+![ForEach and dependency flow](02-foreach-dependency-flow.jpg)
+
+### 2. Source ingestion — pl_child_ingest_to_adls
+This reusable child pipeline receives source and target details as parameters. Its Switch activity routes execution using SourceType:
+
+SourceType	Ingestion behavior
+OnPremSQL	Copies data from a SQL Server source to ADLS Gen2
+AzureSQL	Copies Azure SQL data and captures the extracted row count
+ADLS	Copies files into the raw/inbound ADLS structure and performs configured source cleanup
+PublicAPI	Reads from the configured REST endpoint and lands the response in ADLS Gen2
+
+### 3. Source type routing
+
+![Source type routing](03-source-type-routing.jpg)
+
+### 3. Staging and warehouse processing — pl_child_adls_to_staging_new
+This pipeline handles the downstream processing pattern:
+
+Logs the staging start.
+Copies delimited ADLS data into a parameterized Azure SQL staging table.
+For FULL loads, truncates the target staging table; for incremental loads, applies watermark-based cleanup.
+Logs success or failure and captures copied-row metrics.
+Validates staging data and calculates the new watermark.
+Updates metadata and audit logs.
+Invokes:
+dbo.sp_ExecuteSCDByMetadata for SCD Type 1 processing
+dbo.sp_ExecuteFactSales for fact processing
+
+### 4. ADLS to staging and processing
+
+![ADLS to staging and processing](04-adls-to-staging-processing.jpg)
+
+## Execution Evidence
+The monitoring view below shows a successful master-pipeline run, including metadata lookup, ForEach execution, dependency checks, child-pipeline calls and logging activities.
+
+### 5. Successful pipeline run
+
+![Successful pipeline run](05-successful-pipeline-run.jpg)
