@@ -4,6 +4,4 @@ A hands-on Azure Data Engineering project that uses Azure Data Factory (ADF) to 
 Azure Data Factory,
 Azure SQL,
 ADLS Gen2 and REST APIADLS Gen2Azure SQLPattern
-## ADF Architecture
 
-![ADF Architecture](ADF-Architecture.png)
